@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NT548 Shop - Cửa hàng microservices</title>
+  <style>
+    :root {
+      --nen: #f4f6fb;
+      --the: #ffffff;
+      --chu: #1f2937;
+      --phu: #6b7280;
+      --chinh: #4f46e5;
+      --chinh-dam: #4338ca;
+      --xanh: #047857;
+      --xanh-nhat: #d1fae5;
+      --do: #b91c1c;
+      --do-nhat: #fee2e2;
+      --vien: #e5e7eb;
+      --bong: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px rgba(16, 24, 40, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--nen);
+      color: var(--chu);
+      line-height: 1.5;
+    }
+
+    .khung {
+      max-width: 1100px;
+      margin-right: auto;
+      margin-left: auto;
+      padding: 0 20px;
+    }
+
+    .dau-trang {
+      background: linear-gradient(120deg, #312e81, #4f46e5 55%, #0ea5e9);
+      color: #ffffff;
+      padding-bottom: 96px;
+    }
+
+    .thanh-tren {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+
+    .thuong-hieu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 800;
+    }
+
+    .trang-thai {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+    }
+
+    .chip::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .chip.song::before {
+      background: #34d399;
+    }
+
+    .chip.loi::before {
+      background: #f87171;
+    }
+
+    .gioi-thieu h1 {
+      margin: 28px 0 8px;
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+
+    .gioi-thieu p {
+      margin: 0;
+      max-width: 640px;
+      opacity: 0.9;
+    }
+
+    .luong {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    .luong li {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .luong li.mui-ten {
+      padding: 0;
+      background: none;
+      border: none;
+      opacity: 0.8;
+    }
+
+    main {
+      margin-top: -76px;
+      padding-bottom: 40px;
+    }
+
+    .muc {
+      margin-bottom: 28px;
+    }
+
+    .tieu-de-muc {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .tieu-de-muc h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .tieu-de-muc span {
+      color: var(--phu);
+      font-size: 0.9rem;
+    }
+
+    .muc-dau .tieu-de-muc h2,
+    .muc-dau .tieu-de-muc span {
+      color: #ffffff;
+    }
+
+    .luoi {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .the {
+      background: var(--the);
+      border: 1px solid var(--vien);
+      border-radius: 14px;
+      box-shadow: var(--bong);
+    }
+
+    .san-pham {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .anh {
+      display: grid;
+      place-items: center;
+      height: 110px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+      font-size: 3rem;
+    }
+
+    .ten {
+      margin: 4px 0 0;
+      font-size: 1.05rem;
+    }
+
+    .gia {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--chinh-dam);
+    }
+
+    .nhan {
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .nhan.con {
+      background: var(--xanh-nhat);
+      color: var(--xanh);
+    }
+
+    .nhan.het {
+      background: var(--do-nhat);
+      color: var(--do);
+    }
+
+    .hang-mua {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .so-luong {
+      width: 64px;
+      padding: 8px;
+      border: 1px solid var(--vien);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .nut {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--chinh);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nut:hover {
+      background: var(--chinh-dam);
+    }
+
+    .nut:disabled {
+      background: #c7c9d1;
+      cursor: not-allowed;
+    }
+
+    .bang-don {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--vien);
+    }
+
+    th {
+      white-space: nowrap;
+      color: var(--phu);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td.so,
+    th.so {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tfoot td {
+      font-weight: 700;
+      border-bottom: none;
+    }
+
+    .trong {
+      margin: 0;
+      padding: 24px 16px;
+      color: var(--phu);
+      text-align: center;
+    }
+
+    .thong-bao {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #ffffff;
+      box-shadow: var(--bong);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .thong-bao.hien {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .thong-bao.thanh-cong {
+      background: var(--xanh);
+    }
+
+    .thong-bao.that-bai {
+      background: var(--do);
+    }
+
+    .chan-trang {
+      padding-top: 8px;
+      padding-bottom: 32px;
+      color: var(--phu);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .gioi-thieu h1 {
+        font-size: 1.5rem;
+      }
+
+      th,
+      td {
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="dau-trang">
+    <div class="khung thanh-tren">
+      <div class="thuong-hieu"><span class="logo" aria-hidden="true">N</span>NT548 Shop</div>
+      <div class="trang-thai" id="trang-thai" aria-label="Trạng thái dịch vụ"></div>
+    </div>
+    <div class="khung gioi-thieu">
+      <h1>Cửa hàng demo chạy trên 3 microservices</h1>
+      <p>Mỗi request được Prometheus đo số lượng, mã trạng thái và độ trễ; Grafana vẽ dashboard, Alertmanager báo lỗi qua Slack và Email.</p>
+      <ol class="luong" aria-label="Luồng xử lý yêu cầu">
+        <li>Trình duyệt</li>
+        <li class="mui-ten" aria-hidden="true">→</li>
+        <li>cong-vao (nginx)</li>
+        <li class="mui-ten" aria-hidden="true">→</li>
+        <li>san-pham · don-hang (FastAPI)</li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="khung">
+    <section class="muc muc-dau">
+      <div class="tieu-de-muc">
+        <h2>Sản phẩm</h2>
+        <span id="so-san-pham"></span>
+      </div>
+      <div class="luoi" id="luoi-san-pham"></div>
+    </section>
+
+    <section class="muc">
+      <div class="tieu-de-muc">
+        <h2>Đơn hàng</h2>
+        <span id="so-don-hang"></span>
+      </div>
+      <div class="the bang-don">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Mã đơn</th>
+              <th scope="col">Sản phẩm</th>
+              <th scope="col" class="so">Số lượng</th>
+              <th scope="col" class="so">Tổng tiền</th>
+            </tr>
+          </thead>
+          <tbody id="than-don-hang"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3">Tổng cộng</td>
+              <td class="so" id="tong-tien">0 ₫</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="trong" id="trong-don-hang">Chưa có đơn hàng nào. Bấm "Đặt hàng" ở một sản phẩm để thử.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="khung chan-trang">NT548 Lab 3 · Kubernetes (k3s + Cilium) · Prometheus · Grafana · Alertmanager</footer>
+
+  <div class="thong-bao" id="thong-bao" role="status" aria-live="polite"></div>
+
+  <script>
+    const dinhDang = new Intl.NumberFormat("vi-VN");
+    const bieuTuong = new Map([[1, "⌨️"], [2, "🖱️"], [3, "🖥️"], [4, "🎧"]]);
+    let henGioThongBao;
+
+    function taoPhanTu(the, lop, noiDung) {
+      const phanTu = document.createElement(the);
+      if (lop) {
+        phanTu.className = lop;
+      }
+      if (noiDung !== undefined) {
+        phanTu.textContent = noiDung;
+      }
+      return phanTu;
+    }
+
+    function tien(soTien) {
+      return `${dinhDang.format(soTien)} ₫`;
+    }
+
+    function hienThongBao(noiDung, loai) {
+      const hop = document.getElementById("thong-bao");
+      hop.textContent = noiDung;
+      hop.className = `thong-bao hien ${loai}`;
+      clearTimeout(henGioThongBao);
+      henGioThongBao = setTimeout(() => {
+        hop.className = "thong-bao";
+      }, 3500);
+    }
+
+    function moTaLoi(chiTiet) {
+      if (typeof chiTiet === "string") {
+        return chiTiet;
+      }
+      return "Dữ liệu không hợp lệ";
+    }
+
+    async function kiemTraMotDichVu(ten, duongDan) {
+      const chip = taoPhanTu("span", "chip", ten);
+      try {
+        const phanHoi = await fetch(duongDan);
+        chip.classList.add(phanHoi.ok ? "song" : "loi");
+      } catch {
+        chip.classList.add("loi");
+      }
+      return chip;
+    }
+
+    async function kiemTraDichVu() {
+      const danhSachChip = await Promise.all([
+        kiemTraMotDichVu("cong-vao", "/health"),
+        kiemTraMotDichVu("san-pham", "/san-pham"),
+        kiemTraMotDichVu("don-hang", "/don-hang")
+      ]);
+      document.getElementById("trang-thai").replaceChildren(...danhSachChip);
+    }
+
+    function taoTheSanPham(sanPham) {
+      const conHang = sanPham.ton_kho > 0;
+      const the = taoPhanTu("article", "the san-pham");
+      const anh = taoPhanTu("div", "anh", bieuTuong.get(sanPham.ma) ?? "📦");
+      anh.setAttribute("aria-hidden", "true");
+      const nhan = taoPhanTu("span", conHang ? "nhan con" : "nhan het", conHang ? `Còn ${sanPham.ton_kho}` : "Hết hàng");
+
+      const soLuong = taoPhanTu("input", "so-luong");
+      soLuong.type = "number";
+      soLuong.min = "1";
+      soLuong.max = String(Math.max(1, Math.min(sanPham.ton_kho, 100)));
+      soLuong.value = "1";
+      soLuong.disabled = !conHang;
+      soLuong.setAttribute("aria-label", `Số lượng ${sanPham.ten}`);
+
+      const nut = taoPhanTu("button", "nut", conHang ? "Đặt hàng" : "Tạm hết hàng");
+      nut.type = "button";
+      nut.disabled = !conHang;
+      nut.addEventListener("click", () => datHang(sanPham, Number(soLuong.value), nut));
+
+      const hangMua = taoPhanTu("div", "hang-mua");
+      hangMua.append(soLuong, nut);
+      the.append(anh, taoPhanTu("h3", "ten", sanPham.ten), taoPhanTu("p", "gia", tien(sanPham.gia)), nhan, hangMua);
+      return the;
+    }
+
+    async function taiSanPham() {
+      const luoi = document.getElementById("luoi-san-pham");
+      try {
+        const phanHoi = await fetch("/san-pham");
+        const danhSach = await phanHoi.json();
+        luoi.replaceChildren(...danhSach.map(taoTheSanPham));
+        document.getElementById("so-san-pham").textContent = `${danhSach.length} sản phẩm`;
+      } catch {
+        luoi.replaceChildren(taoPhanTu("p", "trong", "Không tải được danh sách sản phẩm."));
+      }
+    }
+
+    function taoDongDonHang(donHang) {
+      const dong = document.createElement("tr");
+      dong.append(
+        taoPhanTu("td", "", `#${donHang.ma_don}`),
+        taoPhanTu("td", "", donHang.ten_san_pham),
+        taoPhanTu("td", "so", String(donHang.so_luong)),
+        taoPhanTu("td", "so", tien(donHang.tong_tien))
+      );
+      return dong;
+    }
+
+    async function taiDonHang() {
+      try {
+        const phanHoi = await fetch("/don-hang");
+        const danhSach = await phanHoi.json();
+        const tongTien = danhSach.reduce((tong, donHang) => tong + donHang.tong_tien, 0);
+        document.getElementById("than-don-hang").replaceChildren(...danhSach.map(taoDongDonHang));
+        document.getElementById("trong-don-hang").hidden = danhSach.length > 0;
+        document.getElementById("tong-tien").textContent = tien(tongTien);
+        document.getElementById("so-don-hang").textContent = `${danhSach.length} đơn`;
+      } catch {
+        hienThongBao("Không tải được danh sách đơn hàng", "that-bai");
+      }
+    }
+
+    async function datHang(sanPham, soLuong, nut) {
+      nut.disabled = true;
+      try {
+        const phanHoi = await fetch("/don-hang", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ma_san_pham: sanPham.ma, so_luong: soLuong })
+        });
+        const duLieu = await phanHoi.json();
+        if (phanHoi.ok) {
+          hienThongBao(`Đã tạo đơn #${duLieu.ma_don}: ${soLuong} × ${sanPham.ten}`, "thanh-cong");
+        } else {
+          hienThongBao(`Không đặt được: ${moTaLoi(duLieu.detail)}`, "that-bai");
+        }
+      } catch {
+        hienThongBao("Không kết nối được dịch vụ đơn hàng", "that-bai");
+      } finally {
+        nut.disabled = false;
+      }
+      await taiDonHang();
+    }
+
+    kiemTraDichVu();
+    taiSanPham();
+    taiDonHang();
+  </script>
+</body>
+</html>
