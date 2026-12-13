@@ -1,0 +1,58 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nt548-canh-bao
+  namespace: monitoring
+  labels:
+    release: giam-sat
+    app.kubernetes.io/part-of: nt548-cua-hang
+spec:
+  groups:
+    - name: nt548-ung-dung
+      rules:
+        - alert: Nt548AppDown
+          expr: kube_deployment_status_replicas_available{namespace="nt548", deployment=~"san-pham|don-hang|cong-vao"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            nhom: nt548
+          annotations:
+            summary: "Dịch vụ {{ $labels.deployment }} ngừng hoạt động"
+            description: "Deployment {{ $labels.deployment }} trong namespace {{ $labels.namespace }} không còn pod nào sẵn sàng trong hơn 1 phút."
+        - alert: Nt548AppHighErrorRate
+          expr: |
+            (
+              sum by (namespace, job) (rate(http_requests_total{namespace="nt548", status=~"5.."}[2m]))
+              /
+              sum by (namespace, job) (rate(http_requests_total{namespace="nt548"}[2m]))
+            ) > 0.05
+          for: 1m
+          labels:
+            severity: warning
+            nhom: nt548
+          annotations:
+            summary: "Dịch vụ {{ $labels.job }} trả lỗi 5xx nhiều"
+            description: "{{ $value | humanizePercentage }} request tới {{ $labels.job }} trong 2 phút gần nhất bị lỗi 5xx (ngưỡng 5%)."
+        - alert: Nt548AppHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (namespace, job, le) (rate(http_request_duration_seconds_bucket{namespace="nt548"}[2m]))
+            ) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+            nhom: nt548
+          annotations:
+            summary: "Dịch vụ {{ $labels.job }} phản hồi chậm"
+            description: "95% request tới {{ $labels.job }} có độ trễ dưới {{ $value | humanizeDuration }}, vượt ngưỡng 500ms trong hơn 2 phút."
+    - name: nt548-ha-tang
+      rules:
+        - alert: Nt548NodeCPUHigh
+          expr: (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+            nhom: nt548
+          annotations:
+            summary: "Node {{ $labels.instance }} dùng CPU cao"
+            description: "CPU của node {{ $labels.instance }} đang ở mức {{ $value | humanizePercentage }}, trên ngưỡng 80% trong hơn 2 phút."

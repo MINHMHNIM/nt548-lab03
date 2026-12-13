@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nt548-cua-hang
+  namespace: monitoring
+  labels:
+    release: giam-sat
+    app.kubernetes.io/part-of: nt548-cua-hang
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames:
+      - nt548
+  selector:
+    matchLabels:
+      nt548.io/thu-thap-metrics: "true"
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

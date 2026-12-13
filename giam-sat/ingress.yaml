@@ -1,0 +1,99 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  namespace: monitoring
+  annotations:
+    cert-manager.io/cluster-issuer: nt548-ca
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - grafana.${TEN_MIEN}
+      secretName: grafana-tls
+  rules:
+    - host: grafana.${TEN_MIEN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nt548-grafana
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: prometheus
+  namespace: monitoring
+  annotations:
+    cert-manager.io/cluster-issuer: nt548-ca
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - prometheus.${TEN_MIEN}
+      secretName: prometheus-tls
+  rules:
+    - host: prometheus.${TEN_MIEN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nt548-prometheus
+                port:
+                  number: 9090
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: alertmanager
+  namespace: monitoring
+  annotations:
+    cert-manager.io/cluster-issuer: nt548-ca
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - alertmanager.${TEN_MIEN}
+      secretName: alertmanager-tls
+  rules:
+    - host: alertmanager.${TEN_MIEN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nt548-alertmanager
+                port:
+                  number: 9093
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cua-hang
+  namespace: nt548
+  annotations:
+    cert-manager.io/cluster-issuer: nt548-ca
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - cua-hang.${TEN_MIEN}
+      secretName: cua-hang-tls
+  rules:
+    - host: cua-hang.${TEN_MIEN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cong-vao
+                port:
+                  number: 80
