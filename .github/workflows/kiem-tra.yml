@@ -1,0 +1,72 @@
+name: Kiem tra Lab 3
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROMETHEUS_VERSION: "3.17.0"
+  ALERTMANAGER_VERSION: "0.32.0"
+
+jobs:
+  unit-test:
+    name: Unit test ${{ matrix.dich_vu }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dich_vu:
+          - san-pham
+          - don-hang
+    defaults:
+      run:
+        working-directory: ung-dung/${{ matrix.dich_vu }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Cai thu vien
+        run: pip install -r requirements.txt -r requirements-test.txt
+      - name: Chay pytest (bao gom test /metrics)
+        run: pytest
+
+  cau-hinh-giam-sat:
+    name: Kiem tra rule, Alertmanager, dashboard, script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tai promtool va amtool
+        run: |
+          curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" | tar -xz -C /tmp
+          curl -fsSL "https://github.com/prometheus/alertmanager/releases/download/v${ALERTMANAGER_VERSION}/alertmanager-${ALERTMANAGER_VERSION}.linux-amd64.tar.gz" | tar -xz -C /tmp
+          echo "/tmp/prometheus-${PROMETHEUS_VERSION}.linux-amd64" >> "$GITHUB_PATH"
+          echo "/tmp/alertmanager-${ALERTMANAGER_VERSION}.linux-amd64" >> "$GITHUB_PATH"
+      - name: promtool check rules
+        run: |
+          yq '.spec' giam-sat/prometheus-rule.yaml > /tmp/nt548-rules.yaml
+          promtool check rules /tmp/nt548-rules.yaml
+      - name: amtool check-config
+        run: |
+          EMAIL_CANH_BAO=kiem-tra@example.com envsubst "\${EMAIL_CANH_BAO}" < giam-sat/kube-prometheus-stack/values.yaml \
+            | yq '.alertmanager.config' > /tmp/alertmanager.yml
+          amtool check-config /tmp/alertmanager.yml
+      - name: values.yaml khong chua bi mat
+        run: |
+          if grep -n -E "hooks\.slack\.com/services|password:|auth_password:|api_url:" giam-sat/kube-prometheus-stack/values.yaml; then
+            echo "values.yaml co ve chua token hoac mat khau" >&2
+            exit 1
+          fi
+      - name: Dashboard JSON hop le
+        run: |
+          for tep in giam-sat/dashboards/*.json; do
+            jq -e '.uid and .title and (.panels | length >= 4)' "$tep" > /dev/null
+            echo "OK $tep"
+          done
+      - name: shellcheck
+        run: shellcheck -x --source-path=SCRIPTDIR scripts/*.sh
