@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euxo pipefail
+install -m 600 /dev/null /var/log/nt548-cai-dat.log
+exec > >(tee -a /var/log/nt548-cai-dat.log) 2>&1
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y git
+
+if [ ! -d /opt/nt548-lab03 ]; then
+  git clone --branch "${nhanh}" "${repo_url}" /opt/nt548-lab03
+fi
+
+bash /opt/nt548-lab03/scripts/cai_dat.sh "${ten_mien}"
