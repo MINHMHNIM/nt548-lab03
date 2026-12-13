@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/part-of: nt548-cua-hang
+configMapGenerator:
+  - name: nt548-dashboard-tong-quan-cum
+    files:
+      - nt548-tong-quan-cum.json
+  - name: nt548-dashboard-ung-dung-cua-hang
+    files:
+      - nt548-ung-dung-cua-hang.json
