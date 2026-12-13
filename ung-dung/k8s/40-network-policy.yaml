@@ -1,0 +1,91 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: chan-mac-dinh
+  namespace: nt548
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cho-phep-vao-cong-vao
+  namespace: nt548
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cong-vao
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cho-phep-vao-san-pham
+  namespace: nt548
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: san-pham
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cong-vao
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: don-hang
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cho-phep-vao-don-hang
+  namespace: nt548
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: don-hang
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cong-vao
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cho-phep-prometheus-lay-metrics
+  namespace: nt548
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: nt548-cua-hang
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 8000

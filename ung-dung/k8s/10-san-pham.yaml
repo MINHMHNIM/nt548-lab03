@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: san-pham
+  namespace: nt548
+  labels:
+    app.kubernetes.io/name: san-pham
+    app.kubernetes.io/part-of: nt548-cua-hang
+  annotations:
+    checkov.io/skip1: CKV_K8S_43=Anh build ngay tren node va nap thang vao containerd cua k3s, khong qua registry nen khong co digest
+    checkov.io/skip2: CKV_K8S_15=imagePullPolicy Never vi anh duoc build va nap san vao containerd cua node, khong co registry de keo
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: san-pham
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: san-pham
+        app.kubernetes.io/part-of: nt548-cua-hang
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: san-pham
+          image: docker.io/nt548/san-pham:1.1.0
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: san-pham
+  namespace: nt548
+  labels:
+    app.kubernetes.io/name: san-pham
+    app.kubernetes.io/part-of: nt548-cua-hang
+    nt548.io/thu-thap-metrics: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: san-pham
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

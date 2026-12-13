@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cho-phep-cilium-ingress-vao-cong-vao
+  namespace: nt548
+spec:
+  description: Lua luong tu Cilium Ingress (dinh danh reserved:ingress) vao cong-vao
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: cong-vao
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
