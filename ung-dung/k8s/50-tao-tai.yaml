@@ -21,11 +21,13 @@ data:
         vong = 0
         while True:
             vong += 1
+            ti_le_404 = float(os.getenv("TI_LE_404", "0"))
+            ma = 999 if random.random() < ti_le_404 else random.randint(1, 3)
             try:
                 may_khach.get(f"{DICH}/san-pham")
-                may_khach.get(f"{DICH}/san-pham/{random.randint(1, 5)}")
-                ma = 1 if vong % 10 == 0 else 4
-                may_khach.post(f"{DICH}/don-hang", json={"ma_san_pham": ma, "so_luong": 1})
+                may_khach.get(f"{DICH}/san-pham/{ma}")
+                if vong % 5 == 0:
+                    may_khach.post(f"{DICH}/don-hang", json={"ma_san_pham": random.randint(1, 3), "so_luong": 1})
             except httpx.HTTPError as loi:
                 print(f"Loi goi {DICH}: {loi}", flush=True)
             time.sleep(NGHI)
@@ -70,6 +72,8 @@ spec:
               value: http://cong-vao
             - name: NGHI_GIAY
               value: "1"
+            - name: TI_LE_404
+              value: "0"
           resources:
             requests:
               cpu: 10m

@@ -11,8 +11,15 @@ amtool() {
 
 ngung_dich_vu() {
   echo "Dung dich vu san-pham (scale ve 0)."
-  echo "Sau khoang 1-2 phut: Nt548AppDown (san-pham) va Nt548AppHighErrorRate (don-hang tra 503) chuyen sang Firing."
+  echo "Sau khoang 1-2 phut: Nt548AppDown (san-pham) va Nt548AppLowSuccessRate (don-hang tra 503) chuyen sang Firing."
   kubectl -n nt548 scale deployment/san-pham --replicas=0
+}
+
+loi_404() {
+  echo "Cho tao-tai goi san pham khong ton tai: moi vong 1 request 200 va 1 request 404 (50% thanh cong)."
+  echo "Sau khoang 1-2 phut: Nt548AppLowSuccessRate (san-pham) chuyen sang Firing."
+  kubectl -n nt548 set env deployment/tao-tai TI_LE_404=1
+  kubectl -n nt548 rollout status deployment/tao-tai --timeout=3m
 }
 
 cham() {
@@ -40,8 +47,9 @@ thu_thong_bao() {
 }
 
 khoi_phuc() {
-  echo "Khoi phuc: san-pham 2 replica, bo do tre gia lap, xoa pod ep CPU."
+  echo "Khoi phuc: san-pham 2 replica, tao-tai het goi 404, bo do tre gia lap, xoa pod ep CPU."
   kubectl -n nt548 scale deployment/san-pham --replicas=2
+  kubectl -n nt548 set env deployment/tao-tai TI_LE_404=0
   kubectl -n nt548 set env deployment/don-hang DO_TRE_GIA_LAP_MS-
   kubectl -n nt548-kiem-thu delete pod nt548-ep-cpu --ignore-not-found
   kubectl -n nt548 wait --for=condition=Available deployment --all --timeout=5m
@@ -54,13 +62,14 @@ trang_thai() {
 
 case "${1:-}" in
   ngung-dich-vu) ngung_dich_vu ;;
+  loi-404) loi_404 ;;
   cham) cham ;;
   cpu-cao) cpu_cao ;;
   thu-thong-bao) thu_thong_bao ;;
   khoi-phuc) khoi_phuc ;;
   trang-thai) trang_thai ;;
   *)
-    echo "Cach dung: sudo bash $0 <ngung-dich-vu|cham|cpu-cao|thu-thong-bao|khoi-phuc|trang-thai>" >&2
+    echo "Cach dung: sudo bash $0 <ngung-dich-vu|loi-404|cham|cpu-cao|thu-thong-bao|khoi-phuc|trang-thai>" >&2
     exit 2
     ;;
 esac

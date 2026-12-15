@@ -154,10 +154,11 @@ def ung_dung():
     loc = 'namespace="nt548", job=~"$dich_vu"'
     b.them("stat", "Request/giây", 0, 0, 6, 4, [{"expr": f"sum(rate(http_requests_total{{{loc}}}[1m]))"}], don_vi="reqps",
            tuy_chon=stat(), nguong=XANH)
-    b.them("stat", "Tỉ lệ lỗi 5xx", 6, 0, 6, 4,
-           [{"expr": f'(sum(rate(http_requests_total{{{loc}, status=~"5.."}}[2m])) or vector(0)) / sum(rate(http_requests_total{{{loc}}}[2m]))'}],
+    b.them("stat", "Tỉ lệ thành công (2xx)", 6, 0, 6, 4,
+           [{"expr": f'(sum(rate(http_requests_total{{{loc}, status=~"2.."}}[2m])) or vector(0)) / sum(rate(http_requests_total{{{loc}}}[2m]))'}],
            don_vi="percentunit", tuy_chon=stat(),
-           nguong=[{"color": "green", "value": None}, {"color": "orange", "value": 0.01}, {"color": "red", "value": 0.05}])
+           nguong=[{"color": "red", "value": None}, {"color": "orange", "value": 0.9}, {"color": "green", "value": 0.99}],
+           mo_ta="Alert Nt548AppLowSuccessRate bắn khi tỉ lệ này dưới 90% ở một dịch vụ")
     b.them("stat", "Độ trễ p95", 12, 0, 6, 4,
            [{"expr": f"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{{{loc}}}[2m])))"}],
            don_vi="s", tuy_chon=stat(),
@@ -169,11 +170,11 @@ def ung_dung():
     b.them("timeseries", "Request rate theo dịch vụ", 0, 4, 12, 8,
            [{"expr": f"sum by (job) (rate(http_requests_total{{{loc}}}[1m]))", "legendFormat": "{{job}}"}],
            don_vi="reqps", cau_hinh=DUONG, tuy_chon=CHUOI_DUOI)
-    b.them("timeseries", "Error rate (5xx) theo dịch vụ", 12, 4, 12, 8,
-           [{"expr": f'(sum by (job) (rate(http_requests_total{{{loc}, status=~"5.."}}[2m])) or (sum by (job) (rate(http_requests_total{{{loc}}}[2m])) * 0)) / sum by (job) (rate(http_requests_total{{{loc}}}[2m]))',
+    b.them("timeseries", "Error rate (mã khác 2xx) theo dịch vụ", 12, 4, 12, 8,
+           [{"expr": f'(sum by (job) (rate(http_requests_total{{{loc}, status!~"2.."}}[2m])) or (sum by (job) (rate(http_requests_total{{{loc}}}[2m])) * 0)) / sum by (job) (rate(http_requests_total{{{loc}}}[2m]))',
              "legendFormat": "{{job}}"}],
-           don_vi="percentunit", cau_hinh=dict(DUONG, min=0), tuy_chon=CHUOI_DUOI,
-           mo_ta="Tỉ lệ request trả mã 5xx; alert Nt548AppHighErrorRate bắn khi vượt 5%")
+           don_vi="percentunit", cau_hinh=dict(DUONG, min=0, max=1), tuy_chon=CHUOI_DUOI,
+           mo_ta="Tỉ lệ request trả 4xx hoặc 5xx (ví dụ 404, 503); alert Nt548AppLowSuccessRate bắn khi tỉ lệ thành công dưới 90%, tức error rate trên 10%")
     b.them("timeseries", "Độ trễ p50 / p95 / p99 theo dịch vụ", 0, 12, 12, 8,
            [{"expr": f"histogram_quantile({q}, sum by (job, le) (rate(http_request_duration_seconds_bucket{{{loc}}}[2m])))", "legendFormat": f"{{{{job}}}} p{int(q * 100)}"}
             for q in (0.5, 0.95, 0.99)],

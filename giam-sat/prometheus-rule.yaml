@@ -19,20 +19,24 @@ spec:
           annotations:
             summary: "Dịch vụ {{ $labels.deployment }} ngừng hoạt động"
             description: "Deployment {{ $labels.deployment }} trong namespace {{ $labels.namespace }} không còn pod nào sẵn sàng trong hơn 1 phút."
-        - alert: Nt548AppHighErrorRate
+        - alert: Nt548AppLowSuccessRate
           expr: |
             (
-              sum by (namespace, job) (rate(http_requests_total{namespace="nt548", status=~"5.."}[2m]))
+              (
+                sum by (namespace, job) (rate(http_requests_total{namespace="nt548", status=~"2.."}[2m]))
+                or
+                sum by (namespace, job) (rate(http_requests_total{namespace="nt548"}[2m])) * 0
+              )
               /
               sum by (namespace, job) (rate(http_requests_total{namespace="nt548"}[2m]))
-            ) > 0.05
+            ) < 0.9
           for: 1m
           labels:
             severity: warning
             nhom: nt548
           annotations:
-            summary: "Dịch vụ {{ $labels.job }} trả lỗi 5xx nhiều"
-            description: "{{ $value | humanizePercentage }} request tới {{ $labels.job }} trong 2 phút gần nhất bị lỗi 5xx (ngưỡng 5%)."
+            summary: "Tỉ lệ request thành công của {{ $labels.job }} thấp"
+            description: "Chỉ {{ $value | humanizePercentage }} request tới {{ $labels.job }} trong 2 phút gần nhất trả mã 2xx (ngưỡng 90%); phần còn lại là 4xx hoặc 5xx."
         - alert: Nt548AppHighLatency
           expr: |
             histogram_quantile(0.95,

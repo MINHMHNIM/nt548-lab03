@@ -76,7 +76,7 @@ bucket="$(prom 'count(http_request_duration_seconds_bucket{namespace="nt548"})' 
 ket_qua TC08 "Metrics HTTP: request $toc_do; ma trang thai [$nhan]; $bucket bucket do tre" "$(dung test -n "$toc_do" -a -n "$nhan" -a "$bucket" -gt 0)"
 
 quy_tac="$(https prometheus /api/v1/rules | jq -r '[.data.groups[].rules[] | select(.name | startswith("Nt548")) | select(.labels.severity != null and .annotations.summary != null and .annotations.description != null and .duration > 0) | .name] | sort | join(",")')"
-ket_qua TC09 "PrometheusRule duoc nap, du expr/for/severity/summary/description: $quy_tac" "$(dung test "$quy_tac" = "Nt548AppDown,Nt548AppHighErrorRate,Nt548AppHighLatency,Nt548NodeCPUHigh")"
+ket_qua TC09 "PrometheusRule duoc nap, du expr/for/severity/summary/description: $quy_tac" "$(dung test "$quy_tac" = "Nt548AppDown,Nt548AppHighLatency,Nt548AppLowSuccessRate,Nt548NodeCPUHigh")"
 
 cau_hinh="$(https alertmanager /api/v2/status | jq -r '.config.original')"
 khoa="$(kubectl -n monitoring get secret alertmanager-thong-bao -o json | jq -r '.data | keys | sort | join(",")')"

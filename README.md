@@ -28,7 +28,7 @@ flowchart LR
 | 1 | Helm kube-prometheus-stack vào namespace `monitoring`, cấu hình trong `values.yaml` không chứa bí mật, ghi rõ phiên bản chart | Release `giam-sat`, chart **96.2.1**: Prometheus, Alertmanager, Grafana, Node Exporter, kube-state-metrics, Prometheus Operator | `giam-sat/kube-prometheus-stack/values.yaml` |
 | 2 | cert-manager, ClusterIssuer self-signed, Ingress TLS qua Cilium (`ingressClassName: cilium`), mỗi giao diện một hostname | ClusterIssuer `nt548-tu-ky` (selfSigned) cấp CA `nt548-ca`, ClusterIssuer `nt548-ca` ký chứng chỉ cho `grafana.*`, `prometheus.*`, `alertmanager.*` (và `cua-hang.*`) | `cum/cluster-issuer.yaml`, `giam-sat/ingress.yaml`, `cum/cilium-values.yaml` |
 | 3 | ServiceMonitor được Prometheus chọn (label `release`), Service có port đặt tên, target UP | ServiceMonitor `nt548-cua-hang` (label `release: giam-sat`) lấy `/metrics` qua port `http` của `san-pham`, `don-hang` | `giam-sat/service-monitor.yaml` |
-| 4 | ≥ 3 PrometheusRule (≥ 1 cho ứng dụng), đủ `expr`, `for`, `severity`, `summary`, `description`; Alertmanager gửi Slack + Email, bí mật trong Secret; gây lỗi để Firing | 4 rule `Nt548AppDown`, `Nt548AppHighErrorRate`, `Nt548AppHighLatency`, `Nt548NodeCPUHigh`; Alertmanager đọc webhook Slack và mật khẩu Gmail từ Secret `alertmanager-thong-bao` qua `api_url_file`, `smtp_auth_password_file`; `scripts/gay_loi.sh` gây lỗi | `giam-sat/prometheus-rule.yaml`, `scripts/cau_hinh_thong_bao.sh`, `scripts/gay_loi.sh` |
+| 4 | ≥ 3 PrometheusRule (≥ 1 cho ứng dụng), đủ `expr`, `for`, `severity`, `summary`, `description`; Alertmanager gửi Slack + Email, bí mật trong Secret; gây lỗi để Firing | 4 rule `Nt548AppDown`, `Nt548AppLowSuccessRate`, `Nt548NodeCPUHigh` (3 rule theo gợi ý của thầy) và `Nt548AppHighLatency`; Alertmanager đọc webhook Slack và mật khẩu Gmail từ Secret `alertmanager-thong-bao` qua `api_url_file`, `smtp_auth_password_file`; `scripts/gay_loi.sh` gây lỗi | `giam-sat/prometheus-rule.yaml`, `scripts/cau_hinh_thong_bao.sh`, `scripts/gay_loi.sh` |
 | 5 | Dashboard tự xây: CPU, RAM, số pod, trạng thái pod theo namespace, có biến namespace; dashboard ứng dụng ≥ 4 panel; JSON nạp qua ConfigMap | `NT548 - Tổng quan cụm theo namespace` (13 panel, biến `namespace`), `NT548 - Ứng dụng cửa hàng` (10 panel: request rate, error rate, độ trễ p50/p95/p99, replica…); nạp bằng ConfigMap label `grafana_dashboard: "1"`; tắt dashboard có sẵn của chart | `giam-sat/dashboards/` |
 
 ## Phiên bản
@@ -55,6 +55,28 @@ scripts/              cài đặt, triển khai, cấu hình thông báo, gây l
 .github/workflows/    CI: pytest, promtool check rules, amtool check-config, shellcheck
 ```
 
+## Alert rule
+
+| Rule | Điều kiện (`expr`) | `for` | `severity` |
+| --- | --- | --- | --- |
+| `Nt548AppDown` | Deployment `san-pham`, `don-hang` hoặc `cong-vao` không còn pod sẵn sàng (`kube_deployment_status_replicas_available == 0`) | 1m | critical |
+| `Nt548AppLowSuccessRate` | Tỉ lệ request trả mã 2xx của một dịch vụ dưới 90% trong 2 phút (404, 409, 5xx đều tính là không thành công) | 1m | warning |
+| `Nt548NodeCPUHigh` | CPU node trên 80% (`node_cpu_seconds_total`, mode idle) | 2m | warning |
+| `Nt548AppHighLatency` | Độ trễ p95 của một dịch vụ trên 500 ms | 2m | warning |
+
+`Nt548AppDown` không dùng `up == 0`: khi scale về 0 thì target biến mất khỏi Prometheus, không còn chuỗi `up` nào để so sánh. Rule tỉ lệ thành công dùng `... or ... * 0` để vẫn bắn khi một dịch vụ không còn request 2xx nào (ví dụ `don-hang` trả 503 toàn bộ).
+
+## Đối chiếu gợi ý của thầy
+
+| Gợi ý | Thực hiện trong repo |
+| --- | --- |
+| Ứng dụng microservice có sẵn, có metrics endpoint | Ứng dụng cửa hàng từ Lab 2; `san-pham`, `don-hang` xuất `/metrics` (request, mã trạng thái, độ trễ) |
+| Helm chart cài Prometheus, Alertmanager, Grafana | kube-prometheus-stack 96.2.1, release `giam-sat` |
+| Ingress 3 hostname | `grafana.*`, `prometheus.*`, `alertmanager.*` (thêm `cua-hang.*` cho ứng dụng) |
+| ServiceMonitor: lấy mẫu của chart (`kubectl get servicemonitor -n monitoring -o yaml`), sửa lại cho ứng dụng | `giam-sat/service-monitor.yaml`: cùng cấu trúc với ServiceMonitor của chart, đổi `namespaceSelector`, `selector`, `endpoints` và giữ label `release: giam-sat` |
+| 3 alert rule: app down, tỉ lệ thành công thấp (ví dụ 50% trả 404), CPU quá tải | `Nt548AppDown`, `Nt548AppLowSuccessRate`, `Nt548NodeCPUHigh`; kịch bản `gay_loi.sh loi-404` tái hiện đúng ví dụ 50% request trả 404 |
+| Dashboard JSON ≥ 4 panel (request rate, error rate, số replica…) nạp qua ConfigMap | Dashboard ứng dụng 10 panel; ConfigMap có label `grafana_dashboard: "1"` giống ConfigMap dashboard của chart (`kubectl get configmap -n monitoring`), xem YAML sinh ra bằng `kubectl kustomize giam-sat/dashboards` |
+
 ## Ứng dụng và metrics
 
 `san-pham` và `don-hang` (FastAPI) có middleware `app/do_luong.py` xuất ở `/metrics`:
@@ -64,7 +86,7 @@ scripts/              cài đặt, triển khai, cấu hình thông báo, gây l
 | `http_requests_total` | counter | `method`, `path` (mẫu route, ví dụ `/san-pham/{ma}`), `status` |
 | `http_request_duration_seconds` | histogram | `method`, `path` |
 
-`/metrics` và `/health` không được đếm. Biến môi trường `DO_TRE_GIA_LAP_MS` làm chậm mỗi request (dùng để demo cảnh báo độ trễ). Deployment `tao-tai` gửi request đều đặn để dashboard luôn có dữ liệu.
+`/metrics` và `/health` không được đếm. Biến môi trường `DO_TRE_GIA_LAP_MS` làm chậm mỗi request (dùng để demo cảnh báo độ trễ). Deployment `tao-tai` gửi request đều đặn để dashboard luôn có dữ liệu; lúc bình thường mọi request đều trả 2xx, biến `TI_LE_404` (0–1) cho nó gọi sản phẩm không tồn tại để tạo lỗi 404.
 
 Unit test: 13 test cho `san-pham`, 14 test cho `don-hang`, độ phủ 100% (gồm cả module đo lường).
 
@@ -166,11 +188,12 @@ sudo bash /opt/nt548-lab03/scripts/gay_loi.sh khoi-phuc
 
 | Kịch bản | Làm gì | Cảnh báo Firing sau |
 | --- | --- | --- |
-| `ngung-dich-vu` | Scale `san-pham` về 0 | `Nt548AppDown` (san-pham) và `Nt548AppHighErrorRate` (don-hang trả 503), ~1–2 phút |
+| `ngung-dich-vu` | Scale `san-pham` về 0 | `Nt548AppDown` (san-pham) và `Nt548AppLowSuccessRate` (don-hang trả 503), ~1–2 phút |
+| `loi-404` | `tao-tai` gọi sản phẩm không tồn tại: mỗi vòng 1 request 200 và 1 request 404 | `Nt548AppLowSuccessRate` (san-pham, tỉ lệ thành công 50%), ~1–2 phút |
 | `cham` | `don-hang` chậm 800 ms mỗi request | `Nt548AppHighLatency`, ~2–3 phút |
 | `cpu-cao` | Pod chiếm 2 core trong 6 phút | `Nt548NodeCPUHigh`, ~2–3 phút |
 | `thu-thong-bao` | Gửi cảnh báo thử bằng `amtool` | Ngay (Slack + Email trong ~30 giây) |
-| `khoi-phuc` | Đưa mọi thứ về bình thường | Slack/Email nhận thông báo RESOLVED |
+| `khoi-phuc` | Đưa mọi thứ về bình thường (san-pham 2 replica, hết 404, hết độ trễ, xoá pod ép CPU) | Slack/Email nhận thông báo RESOLVED |
 
 Xem trực tiếp trên Prometheus (*Alerts*), Alertmanager và dashboard *NT548 - Ứng dụng cửa hàng*.
 
