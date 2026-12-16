@@ -28,7 +28,7 @@ cai_goi() {
 }
 
 cai_helm() {
-  if command -v helm >/dev/null && helm version --short | grep -q "^${HELM_VERSION}"; then
+  if command -v helm >/dev/null && grep -q "^${HELM_VERSION}" <<< "$(helm version --short)"; then
     return
   fi
   buoc "Cai Helm $HELM_VERSION"

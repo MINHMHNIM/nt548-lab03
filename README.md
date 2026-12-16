@@ -195,7 +195,15 @@ sudo bash /opt/nt548-lab03/scripts/gay_loi.sh khoi-phuc
 | `thu-thong-bao` | Gửi cảnh báo thử bằng `amtool` | Ngay (Slack + Email trong ~30 giây) |
 | `khoi-phuc` | Đưa mọi thứ về bình thường (san-pham 2 replica, hết 404, hết độ trễ, xoá pod ép CPU) | Slack/Email nhận thông báo RESOLVED |
 
-Xem trực tiếp trên Prometheus (*Alerts*), Alertmanager và dashboard *NT548 - Ứng dụng cửa hàng*.
+Xem trực tiếp trên Prometheus (*Alerts*), Alertmanager và dashboard *NT548 - Ứng dụng cửa hàng*; riêng kịch bản `cpu-cao` xem dashboard *NT548 - Tổng quan cụm theo namespace* và chọn thêm namespace `nt548-kiem-thu`.
+
+### Lưu ý khi đọc kết quả
+
+- Giao diện Prometheus và dòng *Bắt đầu* trong tin Slack dùng giờ UTC (01:40 UTC là 08:40 giờ Việt Nam).
+- `Nt548AppHighLatency` tính p95 bằng `histogram_quantile`, giá trị được nội suy trong bucket 0.5–1 s nên cảnh báo báo khoảng 975 ms dù độ trễ giả lập là 800 ms.
+- Khi `ngung-dich-vu` scale `san-pham` về 0, ô *Pod sẵn sàng / mong muốn* vẫn là 4/4 vì số mong muốn cũng giảm theo; sự cố thể hiện ở panel *Số replica theo deployment*, *Request theo mã trạng thái* (xuất hiện 503) và cảnh báo `Nt548AppDown`.
+- Alert `Watchdog` của chart luôn Firing và đi tới receiver `null`; chỉ alert có nhãn `nhom="nt548"` mới được gửi Slack và Email.
+- Alertmanager gom alert theo `alertname` và `namespace`. Tin Slack ghi *(đã hết)* và giờ kết thúc cho alert đã resolved nằm chung nhóm với alert đang Firing (ví dụ `Nt548AppLowSuccessRate` của `don-hang` sau kịch bản `ngung-dich-vu` và của `san-pham` trong kịch bản `loi-404`).
 
 ## Khi Learner Lab hết phiên
 

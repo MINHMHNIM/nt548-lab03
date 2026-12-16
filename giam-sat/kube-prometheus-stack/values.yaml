@@ -94,9 +94,9 @@ alertmanager:
             send_resolved: true
             title: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}'
             text: |-
-              {{ range .Alerts }}*{{ .Annotations.summary }}*
+              {{ range .Alerts }}*{{ .Annotations.summary }}*{{ if eq .Status "resolved" }} (đã hết){{ end }}
               {{ .Annotations.description }}
-              Mức độ: `{{ .Labels.severity }}` · Bắt đầu: {{ .StartsAt.Format "15:04:05 02/01/2006" }} UTC
+              Mức độ: `{{ .Labels.severity }}` · Bắt đầu: {{ .StartsAt.Format "15:04:05 02/01/2006" }} UTC{{ if eq .Status "resolved" }} · Kết thúc: {{ .EndsAt.Format "15:04:05 02/01/2006" }} UTC{{ end }}
               {{ end }}
         email_configs:
           - to: ${EMAIL_CANH_BAO}

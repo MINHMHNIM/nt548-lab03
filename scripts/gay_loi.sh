@@ -43,6 +43,7 @@ thu_thong_bao() {
   amtool alert add Nt548ThuThongBao severity=warning nhom=nt548 namespace=nt548 \
     --annotation=summary="Thu kenh thong bao NT548" \
     --annotation=description="Canh bao thu gui bang amtool de kiem tra Slack va Email." \
+    --start="$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
     --end="$(date -u -d '+5 minutes' '+%Y-%m-%dT%H:%M:%SZ')"
 }
 
